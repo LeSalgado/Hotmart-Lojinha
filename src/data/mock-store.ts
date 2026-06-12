@@ -1,13 +1,12 @@
 import type { StoreConfig } from "@/types";
 
-// TODO: Hotmart API — GET /v1/store-config?creator_id={id}
-// Substitui mock-store.ts. Retorna configuração salva da loja.
 export const MOCK_STORE: StoreConfig = {
   slug: "livraria-marola",
-  name: "Livraria Marola",
+  name: "RECORD",
   tagline: "Literatura brasileira que ninguém te indica nas listas.",
-  description:
-    "Duzentos títulos, todos lidos antes de entrar aqui. Curadoria de Júlia Marola.",
+  description: "Duzentos títulos, todos lidos antes de entrar aqui.",
+  logoUrl: undefined,
+  heroImageUrl: undefined,
   theme: {
     colorBg: "#F5F1EA",
     colorText: "#1A1714",
@@ -17,6 +16,54 @@ export const MOCK_STORE: StoreConfig = {
     fontDisplay: "Fraunces",
     fontBody: "Inter",
   },
+  cardStyle: "editorial",
+  announcementBar: {
+    enabled: true,
+    text: "🚚 Frete grátis em compras acima de R$ 150 · Válido até domingo",
+    bgColor: "#B85436",
+    textColor: "#F5F1EA",
+    link: "",
+  },
+  banners: [
+    {
+      id: "b1",
+      type: "image+text",
+      imageUrl: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1400&q=80",
+      imageAlt: "Estante de livros",
+      title: "Lançamentos da Semana",
+      subtitle: "Os títulos mais esperados do semestre chegaram.",
+      ctaLabel: "Ver lançamentos",
+      ctaUrl: "#lancamentos",
+      bgColor: "#1A0A00",
+      textColor: "#F5F1EA",
+      align: "left",
+      height: "lg",
+    },
+    {
+      id: "b2",
+      type: "text",
+      title: "Frete grátis acima de R$ 150",
+      subtitle: "Para todo o Brasil, em compras realizadas até domingo.",
+      bgColor: "#B85436",
+      textColor: "#F5F1EA",
+      align: "center",
+      height: "sm",
+    },
+    {
+      id: "b3",
+      type: "image+text",
+      imageUrl: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1400&q=80",
+      imageAlt: "Livros empilhados",
+      title: "Os Mais Vendidos",
+      subtitle: "Curadoria dos títulos que mais saíram em 2025.",
+      ctaLabel: "Conferir lista",
+      ctaUrl: "#mais-vendidos",
+      bgColor: "#F5F1EA",
+      textColor: "#1A1714",
+      align: "right",
+      height: "md",
+    },
+  ],
   creatorName: "Júlia Marola",
   creatorHandle: "@livrariamarola",
   socialLinks: { instagram: "https://instagram.com/livrariamarola" },

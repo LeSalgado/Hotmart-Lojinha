@@ -1,10 +1,10 @@
 "use client";
-import { use, useEffect, useMemo } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MOCK_STORE } from "@/data/mock-store";
 import { MOCK_PRODUCTS } from "@/data/mock-products";
-import type { StoreConfig } from "@/types";
+import type { StoreConfig, Product } from "@/types";
 
 function applyTheme(store: StoreConfig) {
   const root = document.documentElement;
@@ -20,7 +20,19 @@ function applyTheme(store: StoreConfig) {
 
 export default function ProductPage({ params }: { params: Promise<{ store: string; id: string }> }) {
   const { id } = use(params);
-  const product = MOCK_PRODUCTS.find((p) => p.id === id);
+
+  // Catalog from DB (Record), falling back to mock until first sync.
+  const [catalog, setCatalog] = useState<Product[]>(MOCK_PRODUCTS);
+  useEffect(() => {
+    fetch(`/api/products?store=record`)
+      .then((r) => r.json())
+      .then((data: { products: Product[] }) => {
+        if (Array.isArray(data.products) && data.products.length > 0) setCatalog(data.products);
+      })
+      .catch(() => { /* keep mock */ });
+  }, []);
+
+  const product = catalog.find((p) => p.id === id);
 
   const store = useMemo(() => {
     if (typeof window !== "undefined") {
@@ -35,8 +47,8 @@ export default function ProductPage({ params }: { params: Promise<{ store: strin
   useEffect(() => { applyTheme(store); }, [store]);
 
   const related = useMemo(() =>
-    product ? MOCK_PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3) : [],
-    [product]
+    product ? catalog.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3) : [],
+    [product, catalog]
   );
 
   if (!product) {

@@ -86,6 +86,30 @@ export default function AdminPage() {
           </div>
         </div>
 
+        {/* Record catalog CTA */}
+        <Link
+          href="/admin/record"
+          className="flex items-center justify-between bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:bg-gray-50 transition-colors"
+        >
+          <div>
+            <p className="font-semibold text-gray-900">Catálogo Editora Record</p>
+            <p className="text-sm text-gray-400 mt-0.5">Importar livros da Record e exportar para a Hotmart</p>
+          </div>
+          <span className="text-xl text-gray-400">→</span>
+        </Link>
+
+        {/* Import CTA */}
+        <Link
+          href="/admin/import"
+          className="flex items-center justify-between bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:bg-gray-50 transition-colors"
+        >
+          <div>
+            <p className="font-semibold text-gray-900">Importar produtos via Excel</p>
+            <p className="text-sm text-gray-400 mt-0.5">Suba uma planilha e publique todos os produtos de uma vez</p>
+          </div>
+          <span className="text-xl text-gray-400">→</span>
+        </Link>
+
         {/* Customize CTA */}
         <Link
           href="/admin/customize"
