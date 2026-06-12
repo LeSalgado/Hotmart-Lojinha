@@ -22,6 +22,22 @@ let _initialized = false;
 /** Lazily creates tables on first use. Idempotent. */
 export async function initDb(): Promise<void> {
   if (_initialized) return;
+
+  // ── Users ─────────────────────────────────────────────────────────────────
+  await db().execute(`
+    CREATE TABLE IF NOT EXISTS users (
+      id                        TEXT PRIMARY KEY,
+      email                     TEXT NOT NULL UNIQUE,
+      password_hash             TEXT NOT NULL,
+      hotmart_credentials_enc   TEXT,
+      hotmart_credentials_iv    TEXT,
+      hotmart_credentials_tag   TEXT,
+      created_at                INTEGER NOT NULL,
+      updated_at                INTEGER NOT NULL
+    )
+  `);
+
+  // ── Products ────────────────────────────────────────────────────────────────
   await db().execute(`
     CREATE TABLE IF NOT EXISTS products (
       id                   TEXT PRIMARY KEY,
@@ -53,6 +69,51 @@ export async function initDb(): Promise<void> {
     )
   `);
   _initialized = true;
+}
+
+// ── User types + repository ───────────────────────────────────────────────────
+
+export interface UserRow {
+  id: string;
+  email: string;
+  password_hash: string;
+  hotmart_credentials_enc: string | null;
+  hotmart_credentials_iv: string | null;
+  hotmart_credentials_tag: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export async function createUser(u: { id: string; email: string; passwordHash: string }, now: number): Promise<void> {
+  await initDb();
+  await db().execute({
+    sql: `INSERT INTO users (id, email, password_hash, created_at, updated_at) VALUES (?,?,?,?,?)`,
+    args: [u.id, u.email.toLowerCase().trim(), u.passwordHash, now, now],
+  });
+}
+
+export async function findUserByEmail(email: string): Promise<UserRow | null> {
+  await initDb();
+  const r = await db().execute({ sql: "SELECT * FROM users WHERE email = ?", args: [email.toLowerCase().trim()] });
+  return r.rows.length > 0 ? (r.rows[0] as unknown as UserRow) : null;
+}
+
+export async function findUserById(id: string): Promise<UserRow | null> {
+  await initDb();
+  const r = await db().execute({ sql: "SELECT * FROM users WHERE id = ?", args: [id] });
+  return r.rows.length > 0 ? (r.rows[0] as unknown as UserRow) : null;
+}
+
+export async function saveHotmartCredentials(
+  userId: string,
+  enc: { enc: string; iv: string; tag: string },
+  now: number
+): Promise<void> {
+  await initDb();
+  await db().execute({
+    sql: `UPDATE users SET hotmart_credentials_enc=?, hotmart_credentials_iv=?, hotmart_credentials_tag=?, updated_at=? WHERE id=?`,
+    args: [enc.enc, enc.iv, enc.tag, now, userId],
+  });
 }
 
 // ── Row type ────────────────────────────────────────────────────────────────

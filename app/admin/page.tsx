@@ -2,17 +2,31 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { MOCK_STORE } from "@/data/mock-store";
 import { MOCK_PRODUCTS } from "@/data/mock-products";
 
+interface MeData { authenticated: boolean; email?: string; hasHotmartCredentials?: boolean }
+
 export default function AdminPage() {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const [me, setMe] = useState<MeData | null>(null);
   const storeUrl = `lojinha.hotmart.com/${MOCK_STORE.slug}`;
 
   useEffect(() => {
     document.body.style.background = "#F8F8F8";
     document.documentElement.style.setProperty("--color-bg", "#FFFFFF");
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d: MeData) => setMe(d))
+      .catch(() => {});
   }, []);
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/auth/login");
+  }
 
   function copyLink() {
     navigator.clipboard.writeText(storeUrl).then(() => {
@@ -27,23 +41,48 @@ export default function AdminPage() {
       <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-[#B85436] flex items-center justify-center text-white text-sm font-bold">
-            L
+            {me?.email ? me.email[0].toUpperCase() : "L"}
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900">{MOCK_STORE.name}</p>
+            <p className="text-sm font-semibold text-gray-900">{me?.email ?? MOCK_STORE.name}</p>
             <p className="text-xs text-gray-400">Sua loja</p>
           </div>
         </div>
-        <Link
-          href={`/${MOCK_STORE.slug}`}
-          className="text-sm font-medium px-3 py-1.5 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
-          target="_blank"
-        >
-          Ver loja →
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/${MOCK_STORE.slug}`}
+            className="text-sm font-medium px-3 py-1.5 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+            target="_blank"
+          >
+            Ver loja →
+          </Link>
+          <button
+            onClick={logout}
+            className="text-xs text-gray-400 hover:text-gray-600 px-2 py-1.5"
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
       <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Credentials setup banner */}
+        {me && !me.hasHotmartCredentials && (
+          <Link
+            href="/admin/api-setup"
+            className="flex items-center justify-between bg-[#B85436]/5 border border-[#B85436]/20 rounded-lg p-4 mb-6 hover:bg-[#B85436]/10 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-xl">🔑</span>
+              <div>
+                <p className="text-sm font-semibold text-[#B85436]">Configure sua integração Hotmart</p>
+                <p className="text-xs text-[#B85436]/70 mt-0.5">Cole suas chaves de API para criar e vender produtos</p>
+              </div>
+            </div>
+            <span className="text-sm font-medium text-[#B85436]">Configurar →</span>
+          </Link>
+        )}
+
         {/* Stats */}
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Visão geral</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-2">
