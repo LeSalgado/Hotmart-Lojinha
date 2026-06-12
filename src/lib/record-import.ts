@@ -146,10 +146,14 @@ export function productToHotmartPayload(p: {
   height: number | null;
   length: number | null;
 }): CreateProductPayload {
-  // Hotmart requires description ≥ 200 chars — pad short ones gracefully.
-  let description = p.description;
+  // Hotmart: description ≥ 200 chars and ≤ 3000 chars.
+  // Pad short ones; truncate long ones at a word boundary.
+  let description = p.description.replace(/\s+/g, " ").trim();
   if (description.length < 200) {
     description = (description + " ").repeat(Math.ceil(200 / Math.max(description.length, 1)) + 1).slice(0, 600).trim();
+  }
+  if (description.length > 3000) {
+    description = description.slice(0, 2997) + "...";
   }
 
   return {

@@ -9,6 +9,7 @@ export default function RecordAdminPage() {
   const [counts, setCounts] = useState<Counts>({ total: 0, exported: 0, draft: 0, error: 0 });
   const [syncing, setSyncing] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [syncLimit, setSyncLimit] = useState(50);
   const [exportLimit, setExportLimit] = useState(10);
   const [log, setLog] = useState<string[]>([]);
@@ -33,6 +34,18 @@ export default function RecordAdminPage() {
       else { addLog(`✓ ${r.fetched} buscados · ${r.inserted} novos · ${r.updated} atualizados`); setCounts(r.counts); }
     } catch { addLog("❌ Erro de rede na sincronização."); }
     setSyncing(false);
+  }
+
+  async function runReset() {
+    if (!confirm("Isso vai resetar todos os produtos exportados de volta para rascunho. Continuar?")) return;
+    setResetting(true);
+    addLog("Resetando produtos para rascunho…");
+    try {
+      const r = await fetch("/api/record/reset", { method: "POST" }).then((r) => r.json());
+      addLog(`✓ ${r.reset} produtos resetados para rascunho`);
+      await refreshCounts();
+    } catch { addLog("❌ Erro ao resetar."); }
+    setResetting(false);
   }
 
   async function runExport() {
@@ -76,6 +89,32 @@ export default function RecordAdminPage() {
             </div>
           ))}
         </div>
+
+        {/* Sandbox warning — shown when all exports have the fixed test ucode */}
+        {env === "sandbox" && counts.exported > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
+            <span className="text-xl flex-shrink-0">⚠️</span>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-amber-800">Você está no Sandbox — checkout links são falsos</p>
+              <p className="text-sm text-amber-700 mt-1">
+                O sandbox da Hotmart retorna um ucode fixo de teste (<code className="font-mono text-xs bg-amber-100 px-1 rounded">f5c44f22…</code>)
+                para todos os produtos. Links de checkout reais só existem em <strong>produção</strong>.
+              </p>
+              <div className="flex items-center gap-3 mt-3">
+                <button
+                  onClick={runReset}
+                  disabled={resetting}
+                  className="px-3 py-1.5 rounded text-xs font-medium border border-amber-300 text-amber-800 hover:bg-amber-100 transition-colors disabled:opacity-50"
+                >
+                  {resetting ? "Resetando…" : "↺ Resetar para re-exportar em produção"}
+                </button>
+                <span className="text-xs text-amber-600">
+                  Depois troque <code className="font-mono bg-amber-100 px-1 rounded">HOTMART_ENV=production</code> no .env.local e reinicie.
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Progress bar */}
         {counts.total > 0 && (
