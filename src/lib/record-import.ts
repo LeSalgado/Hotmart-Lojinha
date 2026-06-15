@@ -18,7 +18,7 @@ const HOTMART_BOOK_CATEGORY = 26;
 const HOTMART_BOOK_SUBCATEGORY = 1;
 
 // Sensible defaults for a paperback book (Record doesn't fill Shopify weight)
-const BOOK_DEFAULTS = { weight: 0.35, width: 16, height: 23, length: 3 };
+const BOOK_DEFAULTS = { weight: 0.35, width: 16, height: 23, depth: 3 };
 
 // Shipping origin (required by the Hotmart API). Configurable per creator later.
 export const DEFAULT_SHIPPING_ADDRESS = {
@@ -121,7 +121,7 @@ export function shopifyToProductUpsert(sp: ShopifyProduct, storeSlug = "record")
     weight,
     width: BOOK_DEFAULTS.width,
     height: BOOK_DEFAULTS.height,
-    length: BOOK_DEFAULTS.length,
+    depth: BOOK_DEFAULTS.depth,
     partner_url: `${RECORD_BASE}/products/${sp.handle}`,
   };
 }
@@ -144,7 +144,7 @@ export function productToHotmartPayload(p: {
   weight: number | null;
   width: number | null;
   height: number | null;
-  length: number | null;
+  depth: number | null;
 }): CreateProductPayload {
   // Hotmart: description ≥ 200 chars and ≤ 3000 chars.
   // Pad short ones; truncate long ones at a word boundary.
@@ -155,6 +155,9 @@ export function productToHotmartPayload(p: {
   if (description.length > 3000) {
     description = description.slice(0, 2997) + "...";
   }
+
+  // Hotmart rejects image URLs with query strings (?v=...). Strip them.
+  const cleanCover = (p.cover_url || "").split("?")[0];
 
   return {
     name: p.title,
@@ -171,13 +174,15 @@ export function productToHotmartPayload(p: {
     image: {
       // No id — omitting lets Hotmart treat this as a new image upload by URL.
       // Sending a fake id causes invalid_field_value on production.
-      src: p.cover_url || "https://www.record.com.br/favicon.ico",
+      src: cleanCover || "https://www.record.com.br/favicon.ico",
     },
     dimensions: {
+      // Hotmart payload field is `length`; our DB column is `depth` (renamed to
+      // avoid the array-like libsql Row .length collision that sent length=26).
       weight: p.weight ?? BOOK_DEFAULTS.weight,
       width: p.width ?? BOOK_DEFAULTS.width,
       height: p.height ?? BOOK_DEFAULTS.height,
-      length: p.length ?? BOOK_DEFAULTS.length,
+      length: p.depth ?? BOOK_DEFAULTS.depth,
     },
     address: {
       postal_code:   DEFAULT_SHIPPING_ADDRESS.postal_code,

@@ -58,7 +58,7 @@ export async function initDb(): Promise<void> {
       weight               REAL,
       width                REAL,
       height               REAL,
-      length               REAL,
+      depth                REAL,
       partner_url          TEXT NOT NULL DEFAULT '',
       hotmart_ucode        TEXT,
       hotmart_checkout_url TEXT,
@@ -137,7 +137,8 @@ export interface ProductRow {
   weight: number | null;
   width: number | null;
   height: number | null;
-  length: number | null;
+  depth: number | null;   // renamed from `length`: libsql Row is array-like, so a
+                          // column named `length` collides with Array.prototype.length
   partner_url: string;
   hotmart_ucode: string | null;
   hotmart_checkout_url: string | null;
@@ -162,13 +163,13 @@ export async function upsertProduct(p: ProductUpsert, now: number): Promise<"ins
       sql: `UPDATE products SET
         store_slug=?, source=?, source_id=?, title=?, author=?, description=?,
         price=?, price_formatted=?, cover_url=?, category=?, hotmart_category=?,
-        hotmart_sub_category=?, tags=?, sku=?, weight=?, width=?, height=?, length=?,
+        hotmart_sub_category=?, tags=?, sku=?, weight=?, width=?, height=?, depth=?,
         partner_url=?, updated_at=?
         WHERE id=?`,
       args: [
         p.store_slug, p.source, p.source_id, p.title, p.author, p.description,
         p.price, p.price_formatted, p.cover_url, p.category, p.hotmart_category,
-        p.hotmart_sub_category, p.tags, p.sku, p.weight, p.width, p.height, p.length,
+        p.hotmart_sub_category, p.tags, p.sku, p.weight, p.width, p.height, p.depth,
         p.partner_url, now, p.id,
       ],
     });
@@ -179,13 +180,13 @@ export async function upsertProduct(p: ProductUpsert, now: number): Promise<"ins
     sql: `INSERT INTO products (
       id, store_slug, source, source_id, title, author, description,
       price, price_formatted, cover_url, category, hotmart_category,
-      hotmart_sub_category, tags, sku, weight, width, height, length,
+      hotmart_sub_category, tags, sku, weight, width, height, depth,
       partner_url, hotmart_status, created_at, updated_at
     ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'draft',?,?)`,
     args: [
       p.id, p.store_slug, p.source, p.source_id, p.title, p.author, p.description,
       p.price, p.price_formatted, p.cover_url, p.category, p.hotmart_category,
-      p.hotmart_sub_category, p.tags, p.sku, p.weight, p.width, p.height, p.length,
+      p.hotmart_sub_category, p.tags, p.sku, p.weight, p.width, p.height, p.depth,
       p.partner_url, now, now,
     ],
   });

@@ -193,12 +193,13 @@ export function createHotmartClient(config: HotmartClientConfig) {
    * Retorna: { ucode (UUID), sku, product_url }
    */
   async function createProduct(product: CreateProductPayload): Promise<CreateProductResponse> {
+    const body = JSON.stringify({
+      product,
+      partner: { identifier: config.partnerIdentifier },
+    });
     return apiFetch<CreateProductResponse>("/physicalproducts/api/v1/product", {
       method: "POST",
-      body: JSON.stringify({
-        product,
-        partner: { identifier: config.partnerIdentifier },
-      }),
+      body,
     });
   }
 
