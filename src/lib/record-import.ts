@@ -169,7 +169,8 @@ export function productToHotmartPayload(p: {
     is_free_shipping: false,
     additional_shipping_days: 10,
     image: {
-      id: Math.floor(1_000_000_000 + Math.abs(hashString(p.partner_url)) % 1_000_000_000),
+      // No id — omitting lets Hotmart treat this as a new image upload by URL.
+      // Sending a fake id causes invalid_field_value on production.
       src: p.cover_url || "https://www.record.com.br/favicon.ico",
     },
     dimensions: {
@@ -178,12 +179,16 @@ export function productToHotmartPayload(p: {
       height: p.height ?? BOOK_DEFAULTS.height,
       length: p.length ?? BOOK_DEFAULTS.length,
     },
-    address: { ...DEFAULT_SHIPPING_ADDRESS },
+    address: {
+      postal_code:   DEFAULT_SHIPPING_ADDRESS.postal_code,
+      address_number: DEFAULT_SHIPPING_ADDRESS.address_number,
+      address:       DEFAULT_SHIPPING_ADDRESS.address,
+      neighborhood:  DEFAULT_SHIPPING_ADDRESS.neighborhood,
+      city:          DEFAULT_SHIPPING_ADDRESS.city,
+      state:         DEFAULT_SHIPPING_ADDRESS.state,
+      country:       DEFAULT_SHIPPING_ADDRESS.country,
+      // complement omitted — empty string causes invalid_field_value on production
+    },
   };
 }
 
-function hashString(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; }
-  return h;
-}

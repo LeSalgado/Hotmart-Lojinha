@@ -40,7 +40,8 @@ export async function POST(req: Request) {
       await setHotmartResult(row.id, { ucode: res.ucode, checkoutUrl, status: "exported" }, now);
       results.push({ id: row.id, title: row.title, status: "exported", ucode: res.ucode, checkoutUrl });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Erro desconhecido";
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[export] ${row.title}:`, msg);
       await setHotmartResult(row.id, { status: "error", error: msg }, now);
       results.push({ id: row.id, title: row.title, status: "error", error: msg });
     }
